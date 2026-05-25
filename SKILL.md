@@ -19,16 +19,16 @@
 
 | 关键词 | 文档 |
 |--------|------|
-| 项目结构、创建项目、初始化、起步、入门、quickstart、目录结构、启动命令、npm run dev、开发习惯 | `docs/quickstart.md` |
-| 依赖注入、IoC、容器、@Inject、@Provide、@Scope、@Init、@Destroy、作用域、Singleton、Request、Prototype、注入方式、@Config、registerObject、ApplicationContext、getAsync、动态注入 | `docs/container.md` |
-| 路由、Controller、控制器、@Controller、@Get、@Post、@Put、@Delete、@Patch、@Options、@Head、@All、@Query、@Body、@Param、@Headers、@Session、@Files、@Fields、参数装饰器、路由装饰器、URL 参数、请求体、查询参数、REST、状态码、重定向、响应头、ContentType、流式响应 | `docs/controller.md` |
+| 项目结构、创建项目、初始化、起步、入门、quickstart、目录结构、启动命令、npm run dev、开发习惯、脚手架、koa-v4、koa-v3、mwtsc、tscompile、目录约定、一体化、faas、hooks、@midwayjs/koa、@midwayjs/web、@midwayjs/express | `docs/quickstart.md` |
+| 依赖注入、IoC、容器、@Inject、@Provide、@Scope、@Init、@Destroy、作用域、Singleton、Request、Prototype、注入方式、@Config、registerObject、ApplicationContext、getAsync、动态注入、providerWrapper、allowDowngrade、降级、getInstanceScope、registerObject、getAsync、getCurrentApplicationContext、getCurrentMainFramework、getCurrentMainApp、IMidwayContainer、REQUEST_OBJ_CTX_KEY、动态函数注入、工厂方法、扫描配置、ignore | `docs/container.md` |
+| 路由、Controller、控制器、@Controller、@Get、@Post、@Put、@Delete、@Patch、@Options、@Head、@All、@Query、@Body、@Param、@Headers、@Session、@Files、@Fields、参数装饰器、路由装饰器、URL 参数、请求体、查询参数、REST、状态码、重定向、响应头、ContentType、流式响应、@Del、@Queries、@RequestPath、@RequestIP、Cookie、ctx.cookies、Session、ctx.session、forward、内部重定向、globalPrefix、路由优先级、@HttpCode、@SetHeader、@ContentType、@Redirect、SSE、createRequestParamDecorator、请求参数类型转换、DTO 转换 | `docs/controller.md` |
 | Service、服务层、业务逻辑、@Provide、服务注入 | `docs/service.md` |
-| 中间件、Middleware、@Middleware、IMiddleware、useMiddleware、请求拦截、预处理、后处理 | `docs/middleware.md` |
-| 装饰器、Decorator、装饰器列表、所有装饰器、装饰器索引、装饰器用法 | `docs/decorator_index.md` |
-| 生命周期、onReady、onStop、onConfigLoad、onServerReady、初始化、销毁、ILifeCycle、@Configuration、启动钩子、关闭钩子、健康检查、beforeCloseConfigStop | `docs/lifecycle.md` |
-| 配置、Config、@Config、多环境、config.default、config.local、config.prod、config.unittest、importConfigs、配置合并、配置加载、dotenv、环境变量注入、配置优先级 | `docs/env_config.md` |
-| 错误处理、异常过滤器、error filter、@Catch、MidwayHttpError、Filter、useFilter、异常捕获、全局错误、404、500、内置异常、ForbiddenError、UnauthorizedError、NotFoundError、InternalServerError | `docs/error_filter.md` |
-| 环境判断、isDevelopment、isProduction、NODE_ENV、MIDWAY_SERVER_ENV、getEnv、环境变量、开发环境、生产环境 | `docs/environment.md` |
+| 中间件、Middleware、@Middleware、IMiddleware、useMiddleware、请求拦截、预处理、后处理、createMiddleware、insertFirst、insertLast、insertAfter、insertBefore、洋葱圈、函数中间件、社区中间件、useMiddleware、getMiddleware、getNames、match、ignore | `docs/middleware.md` |
+| 装饰器、Decorator、装饰器列表、所有装饰器、装饰器索引、装饰器用法、@Autoload、@File、@Fields、@Schedule、@Plugin、@Provider、@Consumer、@GrpcMethod、@Task、@TaskLocal、@Queue、@ServerlessTrigger、@Handler、@Func | `docs/decorator_index.md` |
+| 生命周期、onReady、onStop、onConfigLoad、onServerReady、初始化、销毁、ILifeCycle、@Configuration、启动钩子、关闭钩子、健康检查、beforeCloseConfigStop、onHealthCheck、onBeforeObjectCreated、onObjectCreated、onObjectInit、onBeforeObjectDestroy、configuration.ts、ILifeCycle、registerObject、IObjectLifeCycle、replaceCallback、HealthResult | `docs/lifecycle.md` |
+| 配置、Config、@Config、多环境、config.default、config.local、config.prod、config.unittest、importConfigs、配置合并、配置加载、dotenv、环境变量注入、配置优先级、importConfigs、config.default、config.local、config.prod、config.unittest、配置合并 | `docs/env_config.md` |
+| 错误处理、异常过滤器、error filter、@Catch、MidwayHttpError、Filter、useFilter、异常捕获、全局错误、404、500、内置异常、ForbiddenError、UnauthorizedError、NotFoundError、InternalServerError、matchPrototype、useFilter、InternalServerErrorError、BadRequestError、ConflictError、NotAcceptableError、RequestTimeoutError、GoneError、PayloadTooLargeError、UnsupportedMediaTypeError、UnprocessableEntityError、TooManyRequestsError、NotImplementedError、BadGatewayError、ServiceUnavailableError、GatewayTimeoutError、httpError | `docs/error_filter.md` |
+| 环境判断、isDevelopment、isProduction、NODE_ENV、MIDWAY_SERVER_ENV、getEnv、环境变量、开发环境、生产环境、MIDWAY_SERVER_ENV、isDevelopment、isProduction | `docs/environment.md` |
 
 ### Web 增强
 
