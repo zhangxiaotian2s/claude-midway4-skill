@@ -167,6 +167,26 @@ async home() {
 }
 ```
 
+## 文件上传
+
+```typescript
+import { File, Files, Fields } from '@midwayjs/core';
+
+@Post('/upload')
+async upload(@File() file, @Fields() fields) {
+  // file: { filename, data, mimeType, fieldName }
+  return file;
+}
+
+@Post('/upload2')
+async upload2(@Files() files, @Fields() fields) {
+  // files: [{ filename, data, mimeType, fieldName }, ...]
+  return files;
+}
+```
+
+`@File` 获取单个文件，`@Files` 获取多个文件，`@Fields` 获取非文件的表单字段。
+
 ## 设置 HTTP 响应
 
 ### 返回值

@@ -2,9 +2,13 @@
 
 > 来源：https://www.midwayjs.org/docs/environment
 
+Node.js 应用一般通过 `NODE_ENV` 来获取环境变量，来满足不同环境下的不同需求。比如在 `production` 环境下，开启缓存，优化性能，而在 `development` 环境下，会打开所有的日志开关，输出详细的错误信息等等。
+
 ## 指定运行环境
 
-Midway 优先使用 `MIDWAY_SERVER_ENV`，`NODE_ENV` 为第二优先级：
+由于在一些情况下 `NODE_ENV` 会被一些工具包拦截注入，所以在 Midway 体系下，我们会根据 `MIDWAY_SERVER_ENV` 优先获取环境，而 `NODE_ENV` 作为第二优先级获取。
+
+我们可以通过启动时增加环境变量来指定。
 
 ```bash
 # 第一优先级
@@ -14,7 +18,7 @@ MIDWAY_SERVER_ENV=prod npm start
 NODE_ENV=local npm start
 ```
 
-Windows 环境使用 cross-env：
+在 windows 环境，我们需要使用 cross-env 模块以达到同样的效果。
 
 ```bash
 cross-env MIDWAY_SERVER_ENV=prod npm start
@@ -23,7 +27,7 @@ cross-env NODE_ENV=local npm start
 
 ## 代码中获取环境
 
-通过 `app.getEnv()` 获取：
+Midway 在 app 对象上提供了 `getEnv()` 方法获取环境，面对不同的上层框架，Midway 都做了相应的处理，保使得在不同场景下，都拥有 `getEnv()` 方法。
 
 ```typescript
 import { Application } from '@midwayjs/koa';
@@ -32,6 +36,7 @@ import { Application } from '@midwayjs/koa';
 
 @Provide()
 export class UserService {
+
   @App()
   app: Application;
 
@@ -41,11 +46,13 @@ export class UserService {
 }
 ```
 
-> 如果 `NODE_ENV` 和 `MIDWAY_SERVER_ENV` 都未赋值，`getEnv()` 默认返回 `prod`。
+如果 `NODE_ENV` 和 `MIDWAY_SERVER_ENV` 都没有赋值，那么默认情况下，方法的返回值为 `prod`。
 
-**注意**：不要直接通过 `process.env.NODE_ENV` 或 `process.env.MIDWAY_SERVER_ENV` 获取环境，这两个值可能为空，且 Midway 不会反向设置。请始终使用 `app.getEnv()`。
+> **注意**：你不能直接通过 `NODE_ENV` 和 `MIDWAY_SERVER_ENV` 来获取环境，这两个值都有可能为空，且 Midway 不会反向设置它。如需获取环境，请通过 `app.getEnv()` 获取其他框架提供的 API 方法获取。
 
 ## 常见的环境变量值
+
+一般来说，每个公司都有一些自己的环境变量值，下面是一些常见的环境变量值以及他们对应的说明。
 
 | 值 | 说明 |
 | --- | --- |
@@ -58,4 +65,6 @@ export class UserService {
 
 ## 依赖注入容器中获取环境
 
-Midway 默认初始化了 `EnvironmentService` 服务，在整个生命周期中持续可用。可在容器中通过依赖注入获取。
+在依赖注入容器初始化的过程中，Midway 默认初始化了一个 `EnvironmentService` 服务用来解析环境，并在整个生命周期中，持续保持这个服务对象。
+
+具体请查看环境服务。

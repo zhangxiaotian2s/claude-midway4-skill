@@ -1,4 +1,4 @@
-# 依赖注入（IoC Container）
+# 依赖注入（IoC 容器）
 
 > 来源：https://www.midwayjs.org/docs/container
 
@@ -78,11 +78,13 @@ export class UserController {
 
 > 单例作用域中注入 ctx 会是 undefined。
 
-### 作用域降级
+### 作用域固化
 
-单例中注入请求作用域对象时会发生降级，框架默认抛出 `MidwaySingletonInjectRequestError`。
+不同的作用域对象注入在一起时，存在一种所谓的"降级"情况。比如，单例作用域中注入请求作用域对象时，由于请求作用域在单例创建时还不存在（无 ctx），会自动降级。
 
-允许降级：
+框架默认会抛出 `MidwaySingletonInjectRequestError` 异常来避免歧义。
+
+如果明确知道注入后的行为，可以在请求作用域的对象上设置 `allowDowngrade: true`，使其在注入单例时自动降级为 Prototype 作用域。
 
 ```typescript
 @Provide()
@@ -94,6 +96,8 @@ export class UserService {
 ```
 
 ### 获取对象作用域（v3.12+）
+
+可以获取某个注入对象的作用域。
 
 ```typescript
 @ApplicationContext()

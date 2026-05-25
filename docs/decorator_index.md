@@ -1,5 +1,7 @@
 # 现有装饰器索引
 
+> 来源：https://www.midwayjs.org/docs/decorator_index
+
 Midway 提供了很多装饰器能力，这些装饰器分布在不同的包，也提供了不同的功能，本章节提供一个快速反查的列表。
 
 ## 核心装饰器
