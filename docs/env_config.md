@@ -1,22 +1,58 @@
 # 多环境配置
 
-> 来源：https://www.midwayjs.org/docs/env_config
+配置是我们常用的功能，而且在不同的环境，经常会使用不同的配置信息。
 
-## 配置文件目录
+本篇我们来介绍 Midway 如何加载不同环境的业务配置。
+
+## 配置文件
+
+最为简单的就是使用框架提供的业务配置文件能力。
+
+该能力可以在所有业务代码和组件中使用，贯穿整个 Midway 生命周期。
+
+配置文件可以以两种格式导出，**对象形式** 和 **函数形式**。
+
+提示
+
+经过我们的实践，**对象形式** 会更加的简单友好，可以规避许多错误用法。
+
+大部分文档中我们都将以此形式进行展示。
+
+### 配置文件目录
+
+我们可以自定义一个目录，在其中放入配置文件。
+
+比如 `src/config` 目录。
 
 ```
-src/config/
-  ├── config.default.ts    # 默认配置，所有环境加载
-  ├── config.prod.ts       # 生产环境
-  ├── config.unittest.ts   # 单元测试环境
-  └── config.local.ts      # 本地开发环境
+➜  my_midway_app tree
+.
+├── src
+│   ├── config
+│   │   ├── config.default.ts
+│   │   ├── config.prod.ts
+│   │   ├── config.unittest.ts
+│   │   └── config.local.ts
+│   ├── interface.ts
+│   └── service
+├── test
+├── package.json
+└── tsconfig.json
 ```
 
-文件名约定：`config.{环境}.ts`，`config.default.ts` 为默认配置，所有环境都会加载。
+配置文件的名字有一些特定的约定。
 
-## 对象形式导出（推荐）
+`config.default.ts` 为默认的配置文件，所有环境都会加载这个配置文件。
 
-```typescript
+其余的文件名，使用 `config.环境` 作为文件名，具体环境的概念请查看 运行环境。
+
+配置不是 **必选项**，请酌情添加自己需要的环境配置。
+
+### 对象形式
+
+配置文件导出的格式为 object，比如：
+
+```
 // src/config/config.default.ts
 import { MidwayConfig } from '@midwayjs/core';
 
@@ -28,9 +64,11 @@ export default {
 } as MidwayConfig;
 ```
 
-## 函数形式导出
+### 函数形式
 
-```typescript
+配置文件为一个带有 `appInfo` 参数的函数。这个函数在框架初始化时会被自动执行，将返回值合并进完整的配置对象。
+
+```
 // src/config/config.default.ts
 import { MidwayAppInfo, MidwayConfig } from '@midwayjs/core';
 
@@ -47,24 +85,51 @@ export default (appInfo: MidwayAppInfo): MidwayConfig => {
 }
 ```
 
-**MidwayAppInfo 属性：**
+这个函数的参数为 `MidwayAppInfo` 类型，值为以下内容。
 
-| 属性 | 说明 |
+| **appInfo** | **说明** |
 | --- | --- |
-| `pkg` | package.json 内容 |
-| `name` | 应用名，同 pkg.name |
-| `baseDir` | 应用代码的 src（开发）或 dist（上线）目录 |
-| `appDir` | 应用代码的目录 |
-| `HOME` | 用户目录 |
-| `root` | 应用根目录，local/unittest 为 baseDir，其他为 HOME |
+| pkg | package.json |
+| name | 应用名，同 pkg.name |
+| baseDir | 应用代码的 src （本地开发）或者 dist （上线后）目录 |
+| appDir | 应用代码的目录 |
+| HOME | 用户目录，如 admin 账户为 /home/admin |
+| root | 应用根目录，只有在 local 和 unittest 环境下为 baseDir，其他都为 HOME。 |
 
-## 在 configuration.ts 中加载配置
+### 配置文件定义
 
-### 对象形式加载（主推方式，ESM 兼容）
+Midway 提供了 `MidwayConfig` 作为统一的配置项定义，所有的组件都会将定义合并到此配置项定义中。每当一个组件被开启（在 `configuration.ts` 中被 `imports` ），`MidwayConfig` 就会自动包含该组件的配置定义。
 
-```typescript
+为此，请尽可能使用文档推荐的格式，以达到最佳的使用效果。
+
+每当启用一个新组件时，配置定义都会自动加入该组件的配置项，通过这个行为，也可以变相的检查是否启用了某个组件。
+
+提示
+
+为什么不使用普通 key 导出形式而使用对象？
+
+1、用户在不了解配置项的情况下，依旧需要查看文档了解每项含义，除了第一层有一定的提示作用外，后面的层级提示没有很明显的效率提升
+
+2、key 导出的形式在过深的结构下展示没有优势
+
+3、key 导出可能会出现重复，但是代码层面不会有警告或者报错，难以排查，这一点对象形式较为友好
+
+### 对象形式加载配置文件
+
+框架提供了加载不同环境的配置文件的功能，需要在 `src/configuration.ts` 文件中开启。
+
+配置加载有两种方式，**对象形式** 和 **指定目录形式** 加载。
+
+从 Midway v3 开始，我们将以 **对象形式** 作为主推的配置加载形式。
+
+在单文件构建、ESM 等场景下，只支持这种标准的模块加载方式来加载配置。
+
+每个环境的配置文件 **必须显式指定添加**，后续框架会根据实际的环境进行合并。
+
+```
 // src/configuration.ts
 import { Configuration } from '@midwayjs/core';
+
 import * as DefaultConfig from './config/config.default';
 import * as LocalConfig from './config/config.local';
 
@@ -72,131 +137,37 @@ import * as LocalConfig from './config/config.local';
   importConfigs: [
     {
       default: DefaultConfig,
-      local: LocalConfig,
+      local: LocalConfig
     }
   ]
 })
-export class MainConfiguration {}
+export class MainConfiguration {
+}
 ```
 
-每个环境的配置文件必须显式指定，框架根据运行环境自动合并。
+`importConfigs` 中的数组中传递配置对象，每个对象的 key 为环境，值为环境对应的配置值，midway 在启动中会根据环境来加载对应的配置。
 
-### 指定目录加载
+### 指定目录、文件加载配置
 
-```typescript
+指定加载一个目录，目录里所有的 `config.*.ts` 都会被扫描加载。
+
+ESM，单文件部署等方式不支持目录配置加载。
+
+信息
+
+`importConfigs` 这里只是指定需要加载的文件，实际运行时会**自动选择当前的环境**来找对应的文件后缀。
+
+配置文件的规则为：
+
+- 1、可以指定一个目录，推荐传统的 `src/config` 目录，也可以指定一个文件
+- 2、文件指定无需 ts 后缀
+- 3、配置文件 **必须显式指定添加**
+
+**示例：指定目录**
+
+```
 // src/configuration.ts
 import { Configuration } from '@midwayjs/core';
-import { join } from 'path';
-
-@Configuration({
-  importConfigs: [
-    join(__dirname, './config/'),
-  ]
-})
-export class MainConfiguration {}
-```
-
-### 指定特定文件
-
-```typescript
-import { Configuration } from '@midwayjs/core';
-import { join } from 'path';
-
-@Configuration({
-  importConfigs: [
-    join(__dirname, './config/config.default'),
-    join(__dirname, './config/config.local'),
-    join(__dirname, './config/custom.local'),  // 自定义命名，中间部分带环境即可
-  ]
-})
-export class MainConfiguration {}
-```
-
-## 配置加载顺序
-
-以 prod 环境为例，后加载的覆盖同名配置：
-
-```
--> 组件 config.default.ts
--> 应用 config.default.ts
--> 组件 config.prod.ts
--> 应用 config.prod.ts
-```
-
-## 配置合并规则
-
-| 环境的值 | 读取的配置文件 |
-| --- | --- |
-| `prod` | `*.default.ts` + `*.prod.ts` |
-| `production` | `*.default.ts` + `*.production.ts` + `*.prod.ts` |
-| `unittest` | `*.default.ts` + `*.unittest.ts` |
-| `test` | `*.default.ts` + `*.test.ts` + `*.unittest.ts` |
-
-其他环境均为 `*.default.ts` + `*.{当前环境}.ts`。
-
-合并使用 extend2 深度拷贝，**数组直接覆盖而非合并**：
-
-```typescript
-const a = { arr: [1, 2] };
-const b = { arr: [3] };
-extend(true, a, b);
-// => { arr: [3] }
-```
-
-## 获取配置 — @Config 装饰器
-
-### 单个配置值
-
-```typescript
-import { Config } from '@midwayjs/core';
-
-export class IndexHandler {
-  @Config('userService')
-  userConfig;
-
-  async handler() {
-    console.log(this.userConfig); // { appname: 'test' }
-  }
-}
-```
-
-### 深层级别配置值
-
-```typescript
-import { Config } from '@midwayjs/core';
-
-export class IndexHandler {
-  @Config('userService.appname.test.data')
-  data;
-
-  async handler() {
-    console.log(this.data); // xxx
-  }
-}
-```
-
-### 整个配置对象
-
-```typescript
-import { Config, ALL } from '@midwayjs/core';
-
-export class IndexHandler {
-  @Config(ALL)
-  allConfig;
-
-  async handler() {
-    console.log(this.allConfig);
-  }
-}
-```
-
-## 修改配置
-
-### 生命周期中修改 — onConfigLoad
-
-```typescript
-// src/configuration.ts
-import { Configuration, IMidwayContainer } from '@midwayjs/core';
 import { join } from 'path';
 
 @Configuration({
@@ -205,118 +176,396 @@ import { join } from 'path';
   ]
 })
 export class MainConfiguration {
+}
+```
+
+**示例：指定特定文件**
+
+手动指定一批文件时，这个时候如果文件不存在，则会报错。
+
+```
+// src/configuration.ts
+import { Configuration } from '@midwayjs/core';
+import { join } from 'path';
+
+@Configuration({
+  importConfigs: [
+    join(__dirname, './config/config.default'),
+    join(__dirname, './config/config.local'),
+    join(__dirname, './config/custom.local')		// 可以使用自定义的命名，只要中间部分带环境就行
+  ]
+})
+export class MainConfiguration {
+}
+```
+
+也可以使用项目外的配置，但是请使用绝对路径，以及 `*.js` 后缀。
+
+比如目录结构如下（注意 `customConfig.default.js` 文件）：
+
+```
+ base-app
+ ├── package.json
+ ├── customConfig.default.js
+ └── src
+     ├── configuration.ts
+     └── config
+         └── config.default.ts
+```
+
+```
+// src/configuration.ts
+import { Configuration } from '@midwayjs/core';
+import { join } from 'path';
+
+@Configuration({
+  importConfigs: [
+    join(__dirname, './config/'),
+    join(__dirname, '../customConfig.default'),
+  ]
+})
+export class MainConfiguration {
+}
+```
+
+### 配置加载顺序
+
+配置存在优先级（应用代码 > 组件），相对于此运行环境的优先级会更高。
+
+比如在 prod 环境加载一个配置的加载顺序如下，后加载的会覆盖前面的同名配置。
+
+```
+-> 组件 config.default.ts
+-> 应用 config.default.ts
+-> 组件 config.prod.ts
+-> 应用 config.prod.ts
+```
+
+### 配置合并规则
+
+默认会加载 `**/config.defaut.ts` 的文件以及 `**/config.{环境}.ts` 文件。
+
+比如，下面的代码在 `local` 环境会查找 `config.default.*` 和 `config.local.*` 文件，如果在其他环境，则只会查找 `config.default.*` 和 `config.{当前环境}.*` ，如果文件不存在，则不会加载，也不会报错。
+
+```
+// src/configuration.ts
+import { Configuration } from '@midwayjs/core';
+import { join } from 'path';
+
+@Configuration({
+  importConfigs: [
+    join(__dirname, './config/'),
+  ]
+})
+export class MainConfiguration {
+}
+```
+
+为了向前兼容，我们对某些特殊环境的配置读取做了一些处理。这里环境的值指的是根据 `NODE_ENV` 和 `MIDWAY_SERVER_ENV` 的值综合得出的结果。
+
+| **环境的值** | **读取的配置文件** |
+| --- | --- |
+| prod | *.default.ts + *.prod.ts |
+| production | *.default.ts + *.production.ts + *.prod.ts |
+| unittest | *.default.ts + *.unittest.ts |
+| test | *.default.ts + *.test.ts + *.unittest.ts |
+
+除了上述表格外，其余都是 `*.default.ts + *.{当前环境}.ts` 的值。
+
+此外，配置的合并使用 extend2 模块进行深度拷贝，extend2 fork 自 extend，处理数组时会存在差异。
+
+```
+const a = {
+  arr: [ 1, 2 ],
+};
+const b = {
+  arr: [ 3 ],
+};
+extend(true, a, b);
+// => { arr: [ 3 ] }
+```
+
+根据上面的例子，框架直接覆盖数组而不是进行合并。
+
+## 获取配置
+
+Midway 会将配置都保存在内部的配置服务中，整个结构是一个对象，在 Midway 业务代码使用时，使用 `@Config` 装饰器注入。
+
+### 单个配置值
+
+默认情况下，会根据装饰器的字符串参数值，从配置对象中获取。
+
+```
+import { Config } from '@midwayjs/core';
+
+export class IndexHandler {
+
+  @Config('userService')
+  userConfig;
+
+  async handler() {
+  	console.log(this.userConfig);  // { appname: 'test'}
+  }
+}
+```
+
+### 深层级别配置值
+
+如果配置对象的值在对象的深处，那么可以用级联的方式获取。
+
+比如数据源为：
+
+```
+{
+  "userService": {
+  	"appname": {
+      "test": {
+      	"data": "xxx"
+      }
+    }
+  }
+}
+```
+
+则可以写复杂的获取表达式来获取值，示例如下。
+
+```
+import { Config } from '@midwayjs/core';
+
+export class IndexHandler {
+
+  @Config('userService.appname.test.data')
+  data;
+
+  async handler() {
+  	console.log(this.data);  // xxx
+  }
+}
+```
+
+### 整个配置对象
+
+也可以通过 `ALL` 这个特殊属性，来获取整个配置的对象。
+
+```
+import { Config, ALL } from '@midwayjs/core';
+
+export class IndexHandler {
+
+  @Config(ALL)
+  allConfig;
+
+  async handler() {
+  	console.log(this.allConfig);  // { userService: { appname: 'test'}}
+  }
+}
+```
+
+## 修改配置
+
+在编码过程中，我们有一些可以动态修改配置的地方，用在不同的场景。
+
+### 生命周期中修改
+
+midway 新增了一个异步配置加载的生命周期，可以在配置加载后执行。
+
+```
+// src/configuration.ts
+import { Configuration, IMidwayContainer } from '@midwayjs/core';
+import { join } from 'path';
+import { RemoteConfigService } from '../service/remote'; // 自定义的获取远端配置服务
+
+@Configuration({
+  importConfigs: [
+    join(__dirname, './config/'),
+  ]
+})
+export class MainConfiguration {
+
   async onConfigLoad(container: IMidwayContainer) {
-    // 异步获取远端配置，返回值会和全局 config 合并
-    const remoteConfigService = await container.getAsync(RemoteConfigService);
+    // 这里你可以修改全局配置
+  	const remoteConfigService = await container.getAsync(RemoteConfigService);
     const remoteConfig = await remoteConfigService.getData();
+
+    // 这里的返回值会和全局的 config 做合并
     return remoteConfig;
   }
 }
 ```
 
-### 启动时修改 — Bootstrap.configure
+警告
 
-```typescript
+`onConfigLoad` 生命周期会在 egg 插件（若有）初始化之后执行，不能用于覆盖 egg 插件的配置。
+
+### 启动时修改
+
+可以在启动代码之前，使用 Bootstrap 的 `configure` 方法添加配置。
+
+`configure` 方法可以传递一个 `globalConfig` 的属性，可以在应用启动前传递一个全局配置。
+
+如果传递数组，则可以区分环境。
+
+```
 // bootstrap.js
 const { Bootstrap } = require('@midwayjs/bootstrap');
-
-// 按环境区分（数组形式）
 Bootstrap
   .configure({
-    globalConfig: [
+  	globalConfig: [
       {
-        default: { abc: '123' },
-        unittest: { abc: '321' },
+        default: {
+          abc: '123'
+        },
+        unittest: {
+          abc: '321'
+        }
       }
     ]
   })
   .run();
 
-// 直接覆盖（对象形式）
+// in unittest, app.getConfig('abc') => '321'
+```
+
+如果传递对象，则直接覆盖。
+
+```
+// bootstrap.js
+const { Bootstrap } = require('@midwayjs/bootstrap');
 Bootstrap
   .configure({
-    globalConfig: { abc: 'text' }
+  	globalConfig: {
+      abc: 'text'
+    }
   })
   .run();
+
+// app.getConfig('abc') => 'text'
 ```
 
-## 环境变量与配置
+### 使用 API 修改
 
-```bash
-npm i dotenv --save
+其他场景的修改配置，可以使用 midway 提供的 API。
+
+## 环境变量和配置
+
+社区有一些库，比如 `dotenv` 可以加载 `.env` 文件注入到环境中，从而将一些秘钥放在环境中，在 Midway 中可以直接依赖它使用。
+
+```
+$ npm i dotenv --save
 ```
 
+可以在项目根目录增加 `.env` 文件，比如下面的内容：
+
 ```
-# .env
 OSS_SECRET=12345
 OSS_ACCESSKEY=54321
 ```
 
-```typescript
-// src/configuration.ts
+我们可以在入口中初始化，比如 `bootstrap.js` 或者 `configuration` 。
+
+```
 import { Configuration } from '@midwayjs/core';
 import * as dotenv from 'dotenv';
 
+// load .env file in process.cwd
 dotenv.config();
 
-@Configuration({ /* ... */ })
-export class MainConfiguration {}
-```
+@Configuration({
+  //...
+})
+export class MainConfiguration {
+  async onReady(container) {
 
-```typescript
-// src/config/config.default.ts
-export const oss = {
-  accessKey: process.env.OSS_ACCESSKEY,  // 54321
-  secret: process.env.OSS_SECRET,         // 12345
-};
-```
-
-## 常见错误
-
-### 1. 在 constructor 中获取 @Config 注入值
-
-constructor 中获取为 `undefined`，应使用 `@Init` 装饰器：
-
-```typescript
-@Provide()
-export class UserService {
-  @Config('redisConfig')
-  redisConfig;
-
-  constructor() {
-    console.log(this.redisConfig); // undefined
-  }
-
-  @Init()
-  async initMethod() {
-    console.log(this.redisConfig); // has value
   }
 }
 ```
 
-### 2. 回调和导出写法混用 — 错误
+我们可以在环境配置中使用了。
 
-```typescript
-// 错误：export const 定义的值会被忽略
+```
+// src/config/config.default
+
+export const oss = {
+  accessKey: process.env.OSS_ACCESSKEY,     // 54321
+  secret: process.env.OSS_SECRET            // 12345
+}
+```
+
+## 常见错误
+
+配置未生效的可能性很多，排查思路如下：
+
+- 1、检查 configuration 文件中是否显式配置 `importConfigs` 相关的文件或者目录
+- 2、检查应用启动的环境，是否和配置文件一致，比如 prod 的配置肯定不会在 local 出现
+- 3、检查是否将普通导出和方法回调导出混用，比如下面的混用的情况
+
+### 1、在构造器（constructor）中获取 @Config 注入的值
+
+**请不要在构造器中** 获取 `@Config()` 注入的属性，这会使得拿到的结果为 undefined。原因是装饰器注入的属性，都在实例创建后（new）才会赋值。这种情况下，请使用 `@Init` 装饰器。
+
+```
+@Provide()
+export class UserService {
+
+  @Config('redisConfig')
+  redisConfig;
+
+  constructor() {
+  	console.log(this.redisConfig); // undefined
+  }
+
+  @Init()
+  async initMethod() {
+  	console.log(this.redisConfig); // has value
+  }
+
+}
+```
+
+### 2、回调和导出写法混用
+
+**下面是错误用法。**
+
+```
 export default (appInfo) => {
   const config = {};
+
+  // xxx
   return config;
 };
+
 export const keys = '12345';
 ```
 
-### 3. export default 和 export const 混用 — 错误
+`export const` 定义的值会被忽略。
 
-```typescript
-// 错误：位于后面的配置会被忽略
-export default { keys: '12345' };
+### 3、export default 和 export const 混用
+
+**下面是错误用法。**
+
+```
+export default {
+  keys: '12345',
+}
+
 export const anotherKey = '54321';
 ```
 
-### 4. export= 和其他混用 — 错误
+位于后面的配置将会被忽略。
 
-```typescript
-// 错误：export= 的值会被忽略
-export = { a: 1 };
+### 4、export= 和其他混用
+
+`export=` 混用的情况，如果后面有其他配置，会忽略 `export=` 的值。
+
+```
+export = {
+  a: 1
+}
+export const b = 2;
+```
+
+编译后结果：
+
+```
 export const b = 2;
 ```

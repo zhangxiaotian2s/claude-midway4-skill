@@ -1,12 +1,10 @@
 # Web 中间件
 
-> 来源：https://www.midwayjs.org/docs/middleware
+Web 中间件是在控制器调用 **之前** 和 **之后（部分）**调用的函数。 中间件函数可以访问请求和响应对象。
 
-Web 中间件是在控制器调用**之前**和**之后（部分）**调用的函数。中间件函数可以访问请求和响应对象。
+不同的上层 Web 框架中间件形式不同，Midway 标准的中间件基于 洋葱圈模型。而 Express 则是传统的队列模型。
 
-不同的上层 Web 框架中间件形式不同，Midway 标准的中间件基于洋葱圈模型。而 Express 则是传统的队列模型。
-
-Koa 和 EggJs 可以在**控制器前后都被执行**，在 Express 中，中间件**只能在控制器之前**调用，将在 Express 章节单独介绍。
+Koa 和 EggJs 可以在 **控制器前后都被执行**，在 Express 中，中间件 **只能在控制器之前** 调用，将在 Express 章节单独介绍。
 
 下面的代码，我们将以 `@midwayjs/koa` 举例。
 
@@ -14,7 +12,7 @@ Koa 和 EggJs 可以在**控制器前后都被执行**，在 Express 中，中�
 
 一般情况下，我们会在 `src/middleware` 文件夹中编写 Web 中间件。
 
-创建一个 `src/middleware/report.middleware.ts`。我们在这个 Web 中间件中打印了控制器（Controller）执行的时间。
+创建一个 `src/middleware/report.middleware.ts` 。我们在这个 Web 中间件中打印了控制器（Controller）执行的时间。
 
 ```
 ➜  my_midway_app tree
@@ -35,7 +33,7 @@ Koa 和 EggJs 可以在**控制器前后都被执行**，在 Express 中，中�
 
 Midway 使用 `@Middleware` 装饰器标识中间件，完整的中间件示例代码如下。
 
-```typescript
+```
 import { Middleware, IMiddleware } from '@midwayjs/core';
 import { NextFunction, Context } from '@midwayjs/koa';
 
@@ -62,7 +60,7 @@ export class ReportMiddleware implements IMiddleware<Context, NextFunction> {
 }
 ```
 
-简单来说，`await next()` 则代表了下一个要执行的逻辑，这里一般代表控制器执行，在执行的前后，我们可以进行一些打印和赋值操作，这也是洋葱圈模型最大的优势。
+简单来说， `await next()` 则代表了下一个要执行的逻辑，这里一般代表控制器执行，在执行的前后，我们可以进行一些打印和赋值操作，这也是洋葱圈模型最大的优势。
 
 注意，Midway 对传统的洋葱模型做了一些微调，使得其可以获取到下一个中间件的返回值，同时，你也可以将这个中间件的结果，通过 `return` 方法返回给上一个中间件。
 
@@ -79,9 +77,9 @@ Web 中间件在写完之后，需要应用到请求流程之中。
 
 ### 路由中间件
 
-在写完中间件之后，我们需要把它应用到各个控制器路由之上。`@Controller` 装饰器的第二个参数，可以让我们方便的在某个路由分组之上添加中间件。
+在写完中间件之后，我们需要把它应用到各个控制器路由之上。 `@Controller` 装饰器的第二个参数，可以让我们方便的在某个路由分组之上添加中间件。
 
-```typescript
+```
 import { Controller } from '@midwayjs/core';
 import { ReportMiddleware } from '../middleware/report.middlweare';
 
@@ -91,9 +89,9 @@ export class HomeController {
 }
 ```
 
-Midway 同时也在 `@Get`、`@Post` 等路由装饰器上都提供了 middleware 参数，方便对单个路由做中间件拦截。
+Midway 同时也在 `@Get` 、 `@Post` 等路由装饰器上都提供了 middleware 参数，方便对单个路由做中间件拦截。
 
-```typescript
+```
 import { Controller, Get } from '@midwayjs/core';
 import { ReportMiddleware } from '../middleware/report.middlweare';
 
@@ -112,7 +110,7 @@ export class HomeController {
 
 我们需要在应用启动前，加入当前框架的中间件列表中，`useMiddleware` 方法，可以把中间件加入到中间件列表中。
 
-```typescript
+```
 // src/configuration.ts
 import { App, Configuration } from '@midwayjs/core';
 import * as koa from '@midwayjs/koa';
@@ -135,7 +133,7 @@ export class MainConfiguration {
 
 你可以同时添加多个中间件。
 
-```typescript
+```
 async onReady() {
   this.app.useMiddleware([ReportMiddleware1, ReportMiddleware2]);
 }
@@ -145,7 +143,7 @@ async onReady() {
 
 在中间件执行时，我们可以添加路由忽略的逻辑。
 
-```typescript
+```
 import { Middleware, IMiddleware } from '@midwayjs/core';
 import { NextFunction, Context } from '@midwayjs/koa';
 
@@ -173,7 +171,7 @@ export class ReportMiddleware implements IMiddleware<Context, NextFunction> {
 
 同理，也可以添加匹配的路由，只有匹配到的路由才会执行该中间件。`ignore` 和 `match` 同时只有一个会生效。
 
-```typescript
+```
 import { Middleware, IMiddleware } from '@midwayjs/core';
 import { NextFunction, Context } from '@midwayjs/koa';
 
@@ -201,7 +199,7 @@ export class ReportMiddleware implements IMiddleware<Context, NextFunction> {
 
 除此之外，`match` 和 `ignore` 还可以是普通字符串或者正则，以及他们的数组形式。
 
-```typescript
+```
 import { Middleware, IMiddleware } from '@midwayjs/core';
 import { NextFunction, Context } from '@midwayjs/koa';
 
@@ -224,7 +222,7 @@ export class ReportMiddleware implements IMiddleware<Context, NextFunction> {
 
 我们也可以在初始化阶段对属性进行修改，比如：
 
-```typescript
+```
 import { Middleware, IMiddleware } from '@midwayjs/core';
 import { NextFunction, Context } from '@midwayjs/koa';
 
@@ -253,7 +251,7 @@ export class ReportMiddleware implements IMiddleware<Context, NextFunction> {
 
 可以在 `useMiddleware` 阶段使用 `createMiddleare` 复用。
 
-```typescript
+```
 // src/configuration.ts
 import { App, Configuration, createMiddleare } from '@midwayjs/core';
 import * as koa from '@midwayjs/koa';
@@ -281,7 +279,7 @@ export class MainConfiguration {
 
 我们可以在中间件中获取到这个参数，从而执行不同的逻辑。
 
-```typescript
+```
 import { Middleware, IMiddleware } from '@midwayjs/core';
 import { NextFunction, Context } from '@midwayjs/koa';
 
@@ -302,7 +300,7 @@ export class ReportMiddleware implements IMiddleware<Context, NextFunction> {
 
 `createMiddleare` 方法定义如下，包含三个参数。
 
-```typescript
+```
 function createMiddleware(middlewareClass: new (...args) => IMiddleware, options, name?: string);
 ```
 
@@ -318,7 +316,7 @@ function createMiddleware(middlewareClass: new (...args) => IMiddleware, options
 
 `createMiddleare` 方法还可以在路由中间件使用。
 
-```typescript
+```
 import { Controller, Get, createMiddleware } from '@midwayjs/core';
 import { ReportMiddleware } from '../middleware/report.middlweare';
 
@@ -341,7 +339,7 @@ export class HomeController {
 
 Midway 依旧支持函数中间件的形式，并且可以使用 `useMiddleware` 来加入到中间件列表。
 
-```typescript
+```
 // src/middleware/another.middleware.ts
 export async function fnMiddleware(ctx, next) {
   // ...
@@ -380,15 +378,15 @@ export class MainConfiguration {
 
 在 `koa-static` 文档中，是这样写的。
 
-```typescript
+```
 const Koa = require('koa');
 const app = new Koa();
 app.use(require('koa-static')(root, opts));
 ```
 
-那么，`require('koa-static')(root, opts)` 这个，其实就是返回的中间件方法，我们直接导出，并且调用 `useMiddleware` 即可。
+那么， `require('koa-static')(root, opts)` 这个，其实就是返回的中间件方法，我们直接导出，并且调用 `useMiddleware` 即可。
 
-```typescript
+```
 async onReady() {
   // add middleware
   this.app.useMiddleware(require('koa-static')(root, opts));
@@ -397,15 +395,15 @@ async onReady() {
 
 如果中间件支持在路由上引入，比如：
 
-```typescript
+```
 const Koa = require('koa');
 const app = new Koa();
 app.get('/controller', require('koa-static')(root, opts));
 ```
 
-我们也可以将中间件看成普通函数，放在装饰器参数中。
+我们也可以将中间件看成普通函数， 放在装饰器参数中。
 
-```typescript
+```
 const staticMiddleware = require('koa-static')(root, opts);
 
 // ...
@@ -417,9 +415,9 @@ class HomeController {
 }
 ```
 
-也可以作为路由方法体使用。
+也可以作为作为路由方法体使用。
 
-```typescript
+```
 const staticMiddleware = require('koa-static')(root, opts);
 
 // ...
@@ -432,7 +430,9 @@ class HomeController {
 }
 ```
 
-> 三方中间件写法有很多种，上面只是列出最基本的使用方式。
+提示
+
+三方中间件写法有很多种，上面只是列出最基本的使用方式。
 
 ## 获取中间件名
 
@@ -443,21 +443,21 @@ class HomeController {
 
 一个好认的中间件名在手动排序或者调试代码时有很大的作用。
 
-```typescript
+```
 @Middleware()
 export class ReportMiddleware  implements IMiddleware<Context, NextFunction> {
 
   // ...
 
   static getName(): string {
-    return 'report';    // 中间件名
+    return 'report';	// 中间件名
   }
 }
 ```
 
-函数中间件也是类似，定义的方法名就是中间件的名字，比如下面的 `fnMiddleware`。
+函数中间件也是类似，定义的方法名就是中间件的名字，比如下面的 `fnMiddleware` 。
 
-```typescript
+```
 export async function fnMiddleware(ctx, next) {
   // ...
   await next();
@@ -467,7 +467,7 @@ export async function fnMiddleware(ctx, next) {
 
 假如三方中间件导出了一个匿名的中间件函数，那么你可以使用 `_name` 来添加一个名字。
 
-```typescript
+```
 const fn = async (ctx, next) => {
   // ...
   await next();
@@ -479,7 +479,7 @@ fn._name = 'fnMiddleware';
 
 我们可以使用 `getMiddleware().getNames()` 来获取当前中间件列表中的所有中间件名。
 
-```typescript
+```
 // src/configuration.ts
 import { App, Configuration } from '@midwayjs/core';
 import * as koa from '@midwayjs/koa';
@@ -514,7 +514,7 @@ Midway 提供了 `insert` 系列的 API，方便用户快速调整中间件。
 
 我们需要先使用 `getMiddleware()` 方法获取中间件列表，然后对其进行操作。
 
-```typescript
+```
 // src/configuration.ts
 import { App, Configuration } from '@midwayjs/core';
 import * as koa from '@midwayjs/koa';
@@ -547,13 +547,13 @@ export class MainConfiguration {
 
 ### 中间件中获取请求作用域实例
 
-由于 Web 中间件在生命周期的特殊性，会在应用请求前就被加载（绑定）到路由上，所以无法和请求关联。中间件类的作用域**固定为单例（Singleton）**。
+由于 Web 中间件在生命周期的特殊性，会在应用请求前就被加载（绑定）到路由上，所以无法和请求关联。中间件类的作用域 **固定为单例（Singleton）**。
 
-由于**中间件实例为单例**，所以中间件中注入的实例和请求不绑定，**无法获取到 ctx**，无法使用 `@Inject()` 注入请求作用域的实例，只能获取 Singleton 的实例。
+由于 **中间件实例为单例**，所以中间件中注入的实例和请求不绑定，**无法获取到 ctx**，无法使用 `@Inject()` 注入请求作用域的实例，只能获取 Singleton 的实例。
 
 比如，**下面的代码是错误的。**
 
-```typescript
+```
 import { Middleware, IMiddleware } from '@midwayjs/core';
 import { NextFunction, Context } from '@midwayjs/koa';
 
@@ -561,7 +561,7 @@ import { NextFunction, Context } from '@midwayjs/koa';
 export class ReportMiddleware implements IMiddleware<Context, NextFunction> {
 
   @Inject()
-  userService;                    // 这里注入的实例和上下文不绑定，无法获取到 ctx
+  userService;			// 这里注入的实例和上下文不绑定，无法获取到 ctx
 
   resolve() {
     return async (ctx: Context, next: NextFunction) => {
@@ -575,7 +575,7 @@ export class ReportMiddleware implements IMiddleware<Context, NextFunction> {
 
 如果要获取请求作用域的实例，可以使用从请求作用域容器 `ctx.requestContext` 中获取，如下面的方法。
 
-```typescript
+```
 import { Middleware, IMiddleware } from '@midwayjs/core';
 import { NextFunction, Context } from '@midwayjs/koa';
 
@@ -589,6 +589,7 @@ export class ReportMiddleware implements IMiddleware<Context, NextFunction> {
       await next();
     };
   }
+
 }
 ```
 
@@ -598,7 +599,7 @@ export class ReportMiddleware implements IMiddleware<Context, NextFunction> {
 
 我们可以增加一个类似下面的中间件代码。
 
-```typescript
+```
 import { Middleware, IMiddleware } from '@midwayjs/core';
 import { NextFunction, Context } from '@midwayjs/koa';
 
@@ -622,13 +623,13 @@ export class FormatMiddleware implements IMiddleware<Context, NextFunction> {
 }
 ```
 
-上面的仅是正确逻辑返回的代码，如需错误的返回包裹，可以使用过滤器。
+上面的仅是正确逻辑返回的代码，如需错误的返回包裹，可以使用 过滤器。
 
 ### 关于中间件返回 null 的情况
 
 在 koa/egg 下，如果中间件中返回 null 值，会使得状态码变为 204，如果需要返回其他状态码（如 200），需要在中间件中显式额外赋值状态码。
 
-```typescript
+```
 import { Middleware, IMiddleware } from '@midwayjs/core';
 import { NextFunction, Context } from '@midwayjs/koa';
 

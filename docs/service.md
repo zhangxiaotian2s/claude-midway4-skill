@@ -1,7 +1,5 @@
 # 服务和注入
 
-> 来源：https://www.midwayjs.org/docs/service
-
 在业务中，只有控制器（Controller）的代码是不够的，一般来说会有一些业务逻辑被抽象到一个特定的逻辑单元中，我们一般称为服务（Service）。
 
 提供这个抽象有以下几个好处：
@@ -33,7 +31,7 @@
 
 内容为：
 
-```typescript
+```
 // src/service/user.ts
 import { Provide } from '@midwayjs/core';
 
@@ -54,7 +52,7 @@ export class UserService {
 
 之前我们还增加了一个 User 定义，这里也可以直接使用。
 
-```typescript
+```
 import { Provide } from '@midwayjs/core';
 import { User } from '../interface';
 
@@ -65,7 +63,7 @@ export class UserService {
     return {
       id,
       name: 'Harry',
-      age: 18,
+      age: 18',
     };
   }
 }
@@ -73,9 +71,9 @@ export class UserService {
 
 ## 使用服务
 
-在 Controller 处，我们需要来调用这个服务。传统的代码写法，我们需要初始化这个 Class（new），然后将实例放在需要调用的地方。在 Midway 中，你**不需要这么做**，只需要编写我们提供的**"依赖注入"** 的代码写法。
+在 Controller 处，我们需要来调用这个服务。传统的代码写法，我们需要初始化这个 Class（new），然后将实例放在需要调用的地方。在 Midway 中，你**不需要这么做**，只需要编写我们提供的** "依赖注入" **的代码写法。
 
-```typescript
+```
 import { Inject, Controller, Get, Provide, Query } from '@midwayjs/core';
 import { UserService } from '../service/user';
 
@@ -109,7 +107,7 @@ Midway 的核心 "依赖注入" 容器会**自动关联**你的控制器（Contr
 
 你如果不写，默认等价于下面的代码。
 
-```typescript
+```
 @Provide()
 @Controller('/api/user')
 export class APIController {
@@ -124,11 +122,13 @@ export class APIController {
 
 - 1、在依赖注入容器中，找到对应的属性名，并赋值为对应的实例化对象
 
-> `@Inject` 的类中，必须有对应的 `@Provide` 才会生效。
+信息
+
+`@Inject` 的类中，必须有对应的 `@Provide` 才会生效。
 
 `@Provide` 和 `@Inject` 装饰器是成对出现的，两者通过冒号后的类名进行关联。
 
-```typescript
+```
 // service
 @Provide()
 export class UserService {
@@ -141,7 +141,7 @@ export class UserService {
 export class APIController {
 
   @Inject()
-  userService: UserService;        // <------ 这里的类型是 Class，即会注入一个该类型的实例
+  userService: UserService;		// <------ 这里的类型是 Class，即会注入一个该类型的实例
 
   //...
 }
@@ -149,4 +149,4 @@ export class APIController {
 
 这样的组合之后会用到很多地方，**请务必记住这个用法**。
 
-依赖注入还有更为复杂的情况，可以阅读依赖注入参考。
+依赖注入还有更为复杂的情况，可以阅读 依赖注入 参考。

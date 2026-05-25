@@ -1,10 +1,6 @@
-# 现有装饰器索引
-
-> 来源：https://www.midwayjs.org/docs/decorator_index
+## 现有装饰器索引
 
 Midway 提供了很多装饰器能力，这些装饰器分布在不同的包，也提供了不同的功能，本章节提供一个快速反查的列表。
-
-## 核心装饰器
 
 | 装饰器 | 修饰位置 | 描述 |
 | --- | --- | --- |
@@ -20,19 +16,9 @@ Midway 提供了很多装饰器能力，这些装饰器分布在不同的包，�
 | @Aspect | Class | 标识拦截器 |
 | @Validate | Method | 标识方法，需要被验证 |
 | @Rule | Property | 标识 DTO 的校验规则 |
-
-## 应用级装饰器
-
-| 装饰器 | 修饰位置 | 描述 |
-| --- | --- | --- |
 | @App | Property | 注入当前应用实例 |
 | @Config | Property | 获取配置 |
 | @Logger | Property | 获取日志实例 |
-
-## Web 路由装饰器
-
-| 装饰器 | 修饰位置 | 描述 |
-| --- | --- | --- |
 | @Controller | Class | 标识为一个 Web 控制器 |
 | @Get | Method | 注册为一个 GET 类型的路由 |
 | @Post | Method | 注册为一个 POST 类型的路由 |
@@ -42,11 +28,6 @@ Midway 提供了很多装饰器能力，这些装饰器分布在不同的包，�
 | @Options | Method | 注册为一个 OPTIONS 类型的路由 |
 | @Head | Method | 注册为一个 HEAD 类型的路由 |
 | @All | Method | 注册为一个全类型的路由 |
-
-## Web 参数装饰器
-
-| 装饰器 | 修饰位置 | 描述 |
-| --- | --- | --- |
 | @Session | Parameter | 从参数获取 ctx.session |
 | @Body | Parameter | 从参数获取 ctx.request.body |
 | @Query | Parameter | 从参数获取 ctx.query |
@@ -55,43 +36,18 @@ Midway 提供了很多装饰器能力，这些装饰器分布在不同的包，�
 | @File | Parameter | 从参数获取第一个上传文件 |
 | @Files | Parameter | 从参数获取所有的上传文件 |
 | @Fields | Parameter | 从参数获取表单 Field（上传时） |
-
-## Web 响应装饰器
-
-| 装饰器 | 修饰位置 | 描述 |
-| --- | --- | --- |
 | @Redirect | Method | 修改响应跳转 |
 | @HttpCode | Method | 修改响应状态码 |
 | @SetHeader | Method | 修改响应头 |
 | @ContentType | Method | 修改响应头中的 Content-Type 字段 |
-
-## 定时任务装饰器
-
-| 装饰器 | 修饰位置 | 描述 |
-| --- | --- | --- |
 | @Schedule | Class | 标识为一个 egg 定时任务 |
 | @Plugin | Property | 获取 egg 插件 |
-
-## 微服务装饰器
-
-| 装饰器 | 修饰位置 | 描述 |
-| --- | --- | --- |
 | @Provider | Class | 暴露微服务提供者（生产者） |
 | @Consumer | Class | 暴露微服务调用者（消费者） |
 | @GrpcMethod | Method | 标识暴露的 gRPC 方法 |
-
-## Serverless 装饰器
-
-| 装饰器 | 修饰位置 | 描述 |
-| --- | --- | --- |
 | @Func | Class/Method | 【已废弃】标识为一个函数入口 |
 | @Handler | Method | 【已废弃】配合标记函数 |
 | @ServerlessTrigger | Method | 标识一个函数触发器 |
-
-## 任务装饰器
-
-| 装饰器 | 修饰位置 | 描述 |
-| --- | --- | --- |
 | @Task | Method | 定义一个分布式任务 |
 | @TaskLocal | Method | 定义一个本地任务 |
-| @Queue | Class | 定义一个自队列任务 |
+| @Queue | Class | 定义一个自 |

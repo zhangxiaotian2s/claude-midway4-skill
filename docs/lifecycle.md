@@ -1,7 +1,5 @@
 # 生命周期
 
-> 来源：https://www.midwayjs.org/docs/lifecycle
-
 在通常情况下，我们希望在应用启动的时候做一些初始化、或者其他一些预处理的事情，比如创建数据库连接、预生成一些配置，而不是在请求响应时去处理。
 
 ## 项目生命周期
@@ -17,7 +15,7 @@ Midway 的生命周期是通过 `src/configuration.ts` 文件，实现 ILifeCycl
 
 接口定义如下。
 
-```typescript
+```
 interface ILifeCycle {
   /**
   * 在应用配置加载后执行
@@ -52,7 +50,7 @@ interface ILifeCycle {
 
 举个例子。
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer } from '@midwayjs/core';
 
@@ -68,17 +66,19 @@ export class MainConfiguration implements ILifeCycle {
 }
 ```
 
-这个时候，`@Config` 拿到的配置就包含了返回的数据，具体可以参考异步初始化配置章节。
+这个时候，`@Config` 拿到的配置就包含了返回的数据，具体可以参考 异步初始化配置 章节。
 
 ### onReady
 
 onReady 是一个大部分场景下都会使用到的生命周期。
 
-> 注意，这里的 ready 指的是依赖注入容器 ready，并不是应用 ready，所以你可以对应用做任意扩展，比如添加中间件，连接数据库等等。
+信息
+
+注意，这里的 ready 指的是依赖注入容器 ready，并不是应用 ready，所以你可以对应 用做任意扩展，比如添加中间件，连接数据库等等。
 
 我们需要在初始化时提前连接一个数据库，由于在类中，所以也可以通过 `@Inject` 装饰器注入 db 这样一个数据库的连接工具类，这个实例包含 connect 和 close 两个函数：
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer } from '@midwayjs/core';
 
@@ -93,7 +93,7 @@ export class MainConfiguration implements ILifeCycle {
   }
 
   async onStop(): Promise<void> {
-    // 关闭数据库连接
+	// 关闭数据库连接
     await this.db.close();
   }
 }
@@ -103,7 +103,7 @@ export class MainConfiguration implements ILifeCycle {
 
 除此之外，通过这个方式，可以对默认注入的对象做扩充。
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer } from '@midwayjs/core';
 import * as sequelize from 'sequelize';
@@ -120,14 +120,14 @@ export class MainConfiguration implements ILifeCycle {
 
 在其他的类中可以直接注入使用。
 
-```typescript
+```
 export class IndexHandler {
 
   @Inject()
   sequelize;
 
   async handler() {
-    console.log(this.sequelize);
+  	console.log(this.sequelize);
   }
 }
 ```
@@ -138,7 +138,7 @@ export class IndexHandler {
 
 我们以 `@midwayjs/koa` 为例，在启动时获取它的 Server。
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer } from '@midwayjs/core';
 import * as koa from '@midwayjs/koa';
@@ -162,7 +162,7 @@ export class MainConfiguration implements ILifeCycle {
 
 我们可以在这个阶段清理一些资源，比如关闭连接等。
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer } from '@midwayjs/core';
 import * as koa from '@midwayjs/koa';
@@ -192,7 +192,7 @@ export class MainConfiguration implements ILifeCycle {
 
 下面模拟了一个 db 健康检查的方法。
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer, HealthResult } from '@midwayjs/core';
 
@@ -232,30 +232,32 @@ export class MainConfiguration implements ILifeCycle {
 
 上述 `onHealthCheck` 中，调用了一个 `isConnect` 的状态检查，根据结果返回了固定的 `HealthResult` 类型格式。
 
-> 注意，外部调用 `onHealthCheck` 可能会非常频繁，请尽可能保持检查逻辑的可靠性和效率，确保不会对检查依赖有较大的压力。同时请自行处理检查超时后资源释放的逻辑，避免资源频繁请求却未返回结果，导致内存泄露的风险。
+注意，外部调用 `onHealthCheck` 可能会非常频繁，请尽可能保持检查逻辑的可靠性和效率，确保不会对检查依赖有较大的压力。同时请自行处理检查超时后资源释放的逻辑，避免资源频繁请求却未返回结果，导致内存泄露的风险。
 
 ## 全局对象生命周期
 
 所谓对象生命周期，指的是每个对象，在依赖注入容器中创建，销毁的事件。我们通过这些生命周期，可以在对象创建后，销毁时做一些操作。
 
-```typescript
+```
 export interface IObjectLifeCycle {
-  onBeforeObjectCreated(/*...*/);
-  onObjectCreated(/*...*/);
-  onObjectInit(/*...*/);
-  onBeforeObjectDestroy(/*...*/);
+  onBeforeObjectCreated(/**...**/);
+  onObjectCreated(/**...**/);
+  onObjectInit(/**...**/);
+  onBeforeObjectDestroy(/**...**/);
 }
 ```
 
 `ILifeCycle` 定义中已经包含了这些阶段。
 
-> **警告**：对象生命周期 API 会影响整个依赖注入容器以及业务的使用，请谨慎操作。
+警告
+
+注意，对象生命周期 API 会影响整个依赖注入容器以及业务的使用，请谨慎操作。
 
 ### onBeforeObjectCreated
 
 在业务对象实例创建前执行，框架内部的某些对象由于已经初始化，无法被拦截。
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer, ObjectBeforeCreatedOptions } from '@midwayjs/core';
 
@@ -285,7 +287,7 @@ export class MainConfiguration implements ILifeCycle {
 
 在对象实例创建后执行，这个阶段可以替换创建的对象。
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer, ObjectCreatedOptions } from '@midwayjs/core';
 
@@ -313,7 +315,7 @@ export class MainConfiguration implements ILifeCycle {
 
 **示例：动态添加属性**
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer, ObjectInitOptions } from '@midwayjs/core';
 
@@ -330,7 +332,7 @@ export class MainConfiguration implements ILifeCycle {
 
 **示例：替换对象**
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer, ObjectInitOptions } from '@midwayjs/core';
 
@@ -352,7 +354,7 @@ export class MainConfiguration implements ILifeCycle {
 
 在对象实例创建后执行异步初始化方法后执行。
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer, ObjectInitOptions } from '@midwayjs/core';
 
@@ -377,13 +379,15 @@ export class MainConfiguration implements ILifeCycle {
 | options.context | IMidwayContainer | 依赖注入容器本身 |
 | options.definition | IObjectDefinition | 对象定义 |
 
-> 在这个阶段也可以动态给对象附加属性，方法等，和 `onObjectCreated` 的区别是，这个阶段是在初始化方法执行之后。
+信息
+
+在这个阶段也可以动态给对象附加属性，方法等，和 `onObjectCreated` 的区别是，这个阶段是在初始化方法执行之后。
 
 ### onBeforeObjectDestroy
 
 在对象实例销毁前执行。
 
-```typescript
+```
 // src/configuration.ts
 import { Configuration, ILifeCycle, IMidwayContainer, ObjectBeforeDestroyOptions } from '@midwayjs/core';
 

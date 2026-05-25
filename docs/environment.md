@@ -1,8 +1,6 @@
 # 运行环境
 
-> 来源：https://www.midwayjs.org/docs/environment
-
-Node.js 应用一般通过 `NODE_ENV` 来获取环境变量，来满足不同环境下的不同需求。比如在 `production` 环境下，开启缓存，优化性能，而在 `development` 环境下，会打开所有的日志开关，输出详细的错误信息等等。
+Node.js 应用一般通过 `NODE_ENV` 来获取环境变量，来满足不同环境下的不同需求。比如在 `production` 环境下，开启缓存， 优化性能，而在 `development` 环境下，会打开所有的日志开关，输出详细的错误信息等等。
 
 ## 指定运行环境
 
@@ -10,29 +8,26 @@ Node.js 应用一般通过 `NODE_ENV` 来获取环境变量，来满足不同环
 
 我们可以通过启动时增加环境变量来指定。
 
-```bash
-# 第一优先级
-MIDWAY_SERVER_ENV=prod npm start
-
-# 第二优先级
-NODE_ENV=local npm start
+```
+MIDWAY_SERVER_ENV=prod npm start        // 第一优先级
+NODE_ENV=local npm start                // 第二优先级
 ```
 
 在 windows 环境，我们需要使用 cross-env 模块以达到同样的效果。
 
-```bash
-cross-env MIDWAY_SERVER_ENV=prod npm start
-cross-env NODE_ENV=local npm start
+```
+cross-env MIDWAY_SERVER_ENV=prod npm start    // 第一优先级
+cross-env NODE_ENV=local npm start            // 第二优先级
 ```
 
 ## 代码中获取环境
 
 Midway 在 app 对象上提供了 `getEnv()` 方法获取环境，面对不同的上层框架，Midway 都做了相应的处理，保使得在不同场景下，都拥有 `getEnv()` 方法。
 
-```typescript
+```
 import { Application } from '@midwayjs/koa';
 
-// MIDWAY_SERVER_ENV=prod
+// process.env.MIDWAY_SERVER_ENV=prod
 
 @Provide()
 export class UserService {
@@ -46,9 +41,11 @@ export class UserService {
 }
 ```
 
-如果 `NODE_ENV` 和 `MIDWAY_SERVER_ENV` 都没有赋值，那么默认情况下，方法的返回值为 `prod`。
+如果 `NODE_ENV` 和 `MIDWAY_SERVER_ENV` 都没有赋值，那么默认情况下，方法的返回值为 `prod` 。
 
-> **注意**：你不能直接通过 `NODE_ENV` 和 `MIDWAY_SERVER_ENV` 来获取环境，这两个值都有可能为空，且 Midway 不会反向设置它。如需获取环境，请通过 `app.getEnv()` 获取其他框架提供的 API 方法获取。
+信息
+
+注意，你不能直接通过 `NODE_ENV` 和 `MIDWAY_SERVER_ENV` 来获取环境，这两个值都有可能为空，且 Midway 不会反向设置它。如需获取环境，请通过 app.getEnv() 获取其他框架提供的 API 方法获取。
 
 ## 常见的环境变量值
 
@@ -56,15 +53,15 @@ export class UserService {
 
 | 值 | 说明 |
 | --- | --- |
-| `local` | 本地开发环境 |
-| `dev` / `daily` / `development` | 日常开发环境 |
-| `pre` / `prepub` | 预生产环境 |
-| `prod` / `production` | 生产环境 |
-| `test` / `unittest` | 单元测试环境 |
-| `benchmark` | 性能测试环境 |
+| local | 本地开发环境 |
+| dev/daily/development | 日常开发环境 |
+| pre/prepub | 预生产环境 |
+| prod/production | 生产环境 |
+| test/unittest | 单元测试环境 |
+| benchmark | 性能测试环境 |
 
 ## 依赖注入容器中获取环境
 
 在依赖注入容器初始化的过程中，Midway 默认初始化了一个 `EnvironmentService` 服务用来解析环境，并在整个生命周期中，持续保持这个服务对象。
 
-具体请查看环境服务。
+具体请查看 环境服务。
