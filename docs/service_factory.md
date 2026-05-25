@@ -1,12 +1,51 @@
-# 服务工厂（ServiceFactory）
+# 服务工厂
 
-适用于某个服务有多实例的场景，如 OSS 组件需创建多个 oss 对象。
+有时候编写组件或者编写服务，会碰到某个服务有多实例的情况，这个时候服务工厂（Service Factory）就适合这种场景。
 
-## 基本用法
+比如我们的 oss 组件，由于会创建多个 oss 对象，在编写的时候就需要留好多实例的接口。为了这种场景，midway 抽象了 `ServiceFactory` 类。
 
-`ServiceFactory` 是抽象类，需要继承并实现两个方法。
+`ServiceFactory` 是个抽象类，每个需要实现的服务，都需要继承他。
 
-```typescript
+我们以一个 http 客户端为例，需要准备一个创建 http 客户端实例的方法，其中包含几个部分：
+
+- 1、创建客户端实例的方法
+- 2、客户端的配置
+- 3、实例化服务类
+
+```
+// 创建客户端的配置
+const config = {
+  baseUrl: '',
+  timeout: 1000,
+};
+
+// 创建客户端实例的方法
+const httpClient = new HTTPClient(config);
+```
+
+我们希望实现一个上述 HTTPClient 的服务工厂，用于在 midway 体系中创建多个 httpClient 对象。
+
+服务工厂在 midway 中也是一个普通的导出类，作为服务的一员，比如我们也可以把他放到 `src/service/httpServiceFactory.ts` 中。
+
+### 1、实现创建实例接口
+
+`ServiceFactory` 是个用于继承的抽象类，它包含一个泛型（创建的实例类型，比如下面就是创建出 HTTPClient 类型）。
+
+我们只需要继承它，同时，一般服务工厂为单例。
+
+```
+import { ServiceFactory, Provide, Scope, ScopeEnum } from '@midwayjs/core';
+
+@Provide()
+@Scope(ScopeEnum.Singleton)
+export class HTTPClientServiceFactory extends ServiceFactory<HTTPClient> {
+	// ...
+}
+```
+
+由于是抽象类，我们需要实现其中的两个方法。
+
+```
 import { ServiceFactory, Provide, Scope, ScopeEnum } from '@midwayjs/core';
 
 @Provide()
@@ -18,24 +57,31 @@ export class HTTPClientServiceFactory extends ServiceFactory<HTTPClient> {
     return new HTTPClient(config);
   }
 
-  // 返回工厂名称，用于框架识别和日志输出
   getName() {
     return 'httpClient';
   }
 }
 ```
 
-### 需实现的方法
+`createClient` 方法用于传入一个创建服务配置（比如 httpClient 配置），返回一个具体的实例，就像示例中的那样。
 
-| 方法 | 说明 |
-| --- | --- |
-| `createClient(config)` | 传入配置，返回具体实例 |
-| `getName()` | 返回工厂名称字符串 |
+`getName` 方法用于返回这个服务工厂的名字，方便框架识别和日志输出。
 
-## 注入配置与初始化
+### 2、增加配置和初始化方法
 
-```typescript
-import { ServiceFactory, Provide, Scope, ScopeEnum, Config, Init } from '@midwayjs/core';
+我们需要注入一个配置，比如我们使用 `httpClient` 作为这个服务的配置。
+
+```
+// config.default.ts
+export const httpClient = {
+	// ...
+}
+```
+
+然后注入到服务工厂中，同时，我们还需要在初始化时，调用创建多个实例的方法。
+
+```
+import { ServiceFactory, Provide, Scope, ScopeEnum } from '@midwayjs/core';
 
 @Provide()
 @Scope(ScopeEnum.Singleton)
@@ -50,6 +96,7 @@ export class HTTPClientServiceFactory extends ServiceFactory<HTTPClient> {
   }
 
   protected createClient(config: any): any {
+    // 创建实例
     return new HTTPClient(config);
   }
 
@@ -59,58 +106,72 @@ export class HTTPClientServiceFactory extends ServiceFactory<HTTPClient> {
 }
 ```
 
-`initClients` 是基类提供的方法，循环调用 `createClient` 创建对象并保存到内存。
+`initClients` 方法是基类中实现的，它需要传递一个完整的用户配置，并循环调用 `createClient` 来创建对象，保存到内存中。
 
-## 在生命周期中实例化
+### 3、实例化服务类
 
-```typescript
+为了方便用户使用，我们还需要提前将服务类创建，一般来说，只需要在组件或者项目的生命周期中实例化即可。
+
+```
 import { Configuration } from '@midwayjs/core';
 
 @Configuration({
-  imports: [],
+  imports: [
+    // ...
+  ]
 })
 export class ContainerConfiguration {
   async onReady(container) {
+    // 实例化服务类
     await container.getAsync(HTTPClientServiceFactory);
   }
 }
 ```
 
-## 配置结构
+`createClient` 方法只是定义了创建对象的方法，我们还需要定义配置的结构。
 
-配置分三部分：默认配置、单个实例、多个实例。
+配置的结构分为几部分：
 
-### 默认配置
+- 1、默认配置，即所有对象都能复用的配置
+- 2、单个实例需要的配置
+- 3、多个实例需要的配置
 
-所有实例复用的配置，约定为 `default` 属性。
+我们来分别说明，
 
-```typescript
+**默认配置**
+
+默认的配置，我们约定为 `default` 属性。
+
+```
 // config.default.ts
 export const httpClient = {
   default: {
-    timeout: 3000,
-  },
-};
+    timeout: 3000
+  }
+}
 ```
 
 ### 单个实例
 
-```typescript
+**单个配置**
+
+```
 // config.default.ts
 export const httpClient = {
   default: {
-    timeout: 3000,
+    timeout: 3000
   },
   client: {
-    baseUrl: '',
-  },
-};
+  	baseUrl: ''
+  }
+}
 ```
 
-获取默认实例：
+`client` 用于单个实例结构的描述，创建对象时会和 `default` 做合并。使用 `get` 方法获取默认实例。
 
-```typescript
+```
 import { HTTPClientServiceFactory } from './service/httpClientServiceFactory';
+import { join } from 'path';
 
 @Provide()
 export class UserService {
@@ -119,33 +180,38 @@ export class UserService {
   serviceFactory: HTTPClientServiceFactory;
 
   async invoke() {
-    const httpClient = this.serviceFactory.get();  // 无参数获取默认实例
+    const httpClient = this.serviceFactory.get();
   }
 }
 ```
 
 ### 多个实例
 
-```typescript
+使用 `clients` 来配置多个实例，每个 key 都是一个独立的实例配置。
+
+```
 // config.default.ts
 export const httpClient = {
   default: {
-    timeout: 3000,
+    timeout: 3000
   },
   clients: {
-    aaa: {
-      baseUrl: '',
+  	aaa: {
+    	baseUrl: ''
     },
     bbb: {
-      baseUrl: '',
-    },
-  },
-};
+    	baseUrl: ''
+    }
+  }
+}
 ```
 
-通过 key 获取指定实例：
+通过 key 来获取实例。
 
-```typescript
+```
+import { HTTPClientServiceFactory } from './service/httpClientServiceFactory';
+import { join } from 'path';
+
 @Provide()
 export class UserService {
 
@@ -153,8 +219,13 @@ export class UserService {
   serviceFactory: HTTPClientServiceFactory;
 
   async invoke() {
+
     const aaaInstance = this.serviceFactory.get('aaa');
+    // ...
+
     const bbbInstance = this.serviceFactory.get('bbb');
+    // ...
+
   }
 }
 ```
