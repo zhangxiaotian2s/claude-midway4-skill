@@ -1,118 +1,162 @@
 # Redis
 
-Midway 中使用 Redis 的核心 API 参考。
+这里介绍如何快速在 Midway 中使用 Redis。
 
-> 包名：`@midwayjs/redis`
+相关信息：
+
+| 描述 |  |
+| --- | --- |
+| 可用于标准项目 | ✅ |
+| 可用于 Serverless | ✅ |
+| 可用于一体化 | ✅ |
+| 包含独立主框架 | ❌ |
+| 包含独立日志 | ❌ |
 
 ## 安装
 
+`@midwayjs/redis` 是主要的功能包。
+
 ```bash
-npm i @midwayjs/redis@3 --save
+$ npm i @midwayjs/redis@3 --save
+```
+
+或者在 `package.json` 中增加如下依赖后，重新安装。
+
+```json
+{
+  "dependencies": {
+    "@midwayjs/redis": "^3.0.0",
+    // ...
+  }
+}
 ```
 
 ## 引入组件
 
+首先，引入组件，在 `src/configuration.ts` 中导入：
+
 ```typescript
-// src/configuration.ts
 import { Configuration } from '@midwayjs/core';
 import * as redis from '@midwayjs/redis';
 import { join } from 'path';
 
 @Configuration({
   imports: [
-    redis,
+    // ...
+    redis       // 导入 redis 组件
   ],
   importConfigs: [
-    join(__dirname, 'config'),
+    join(__dirname, 'config')
   ],
 })
-export class MainConfiguration {}
+export class MainConfiguration {
+}
 ```
 
 ## 配置
 
-### 单客户端
+### 单客户端配置
 
 ```typescript
 // src/config/config.default.ts
 export default {
+  // ...
   redis: {
     client: {
-      port: 6379,
-      host: '127.0.0.1',
-      password: 'auth',
+      port: 6379,          // Redis port
+      host: "127.0.0.1",   // Redis host
+      password: "auth",
       db: 0,
     },
   },
-};
+}
 ```
 
-### Sentinel 模式
+### Sentinel 配置
 
 ```typescript
+// src/config/config.default.ts
 export default {
+  // ...
   redis: {
     client: {
-      sentinels: [{
-        port: 26379,
-        host: '127.0.0.1',
+      sentinels: [{        // Sentinel instances
+        port: 26379,       // Sentinel port
+        host: '127.0.0.1', // Sentinel host
       }],
-      name: 'mymaster',
+      name: 'mymaster',    // Master name
       password: 'auth',
-      db: 0,
+      db: 0
     },
   },
-};
+}
 ```
 
-### Cluster 模式
+### Cluster 模式配置
+
+Cluster 模式需要配置多个节点：
 
 ```typescript
+// src/config/config.default.ts
 export default {
+  // ...
   redis: {
+    // Cluster Redis
     client: {
       cluster: true,
-      nodes: [
-        { host: 'host1', port: 6379 },
-        { host: 'host2', port: 6379 },
-      ],
+      nodes: [{
+        host: 'host',
+        port: 'port',
+      },{
+        host: 'host',
+        port: 'port',
+      }],
       redisOptions: {
         family: '',
         password: 'xxxx',
-        db: 'xxx',
-      },
-    },
+        db: 'xxx'
+      }
+    }
   },
-};
+}
 ```
 
-### 多客户端
+### 多客户端配置
+
+多个客户端需要配置多个实例：
 
 ```typescript
+// src/config/config.default.ts
 export default {
+  // ...
   redis: {
+    // Multi Redis
     clients: {
       instance1: {
-        host: '127.0.0.1',
-        port: 6379,
+        host: 'host',
+        port: 'port',
         password: 'password',
-        db: 0,
+        db: 'db',
       },
       instance2: {
-        host: '127.0.0.1',
-        port: 6380,
+        host: 'host',
+        port: 'port',
         password: 'password',
-        db: 0,
+        db: 'db',
       },
     },
   },
-};
+}
 ```
+
+更多参数可以查看 ioredis 文档。
 
 ## 使用 RedisService
 
+我们可以在任意的代码中注入使用。
+
 ```typescript
-import { Provide, Inject } from '@midwayjs/core';
+import { Provide, Controller, Inject, Get } from '@midwayjs/core';
 import { RedisService } from '@midwayjs/redis';
 
 @Provide()
@@ -122,15 +166,17 @@ export class UserService {
   redisService: RedisService;
 
   async invoke() {
-    // 设置
+
+    // 简单设置
     await this.redisService.set('foo', 'bar');
 
-    // 设置过期时间（秒）
+    // 设置过期时间，单位秒
     await this.redisService.set('foo', 'bar', 'EX', 10);
 
-    // 获取
+    // 获取数据
     const result = await this.redisService.get('foo');
-    // result => 'bar'
+
+    // result => bar
   }
 }
 ```
@@ -139,9 +185,11 @@ export class UserService {
 
 ### 方式一：RedisServiceFactory
 
+可以使用 `RedisServiceFactory` 获取不同的实例。
+
 ```typescript
-import { Provide, Inject } from '@midwayjs/core';
 import { RedisServiceFactory } from '@midwayjs/redis';
+import { join } from 'path';
 
 @Provide()
 export class UserService {
@@ -151,16 +199,20 @@ export class UserService {
 
   async save() {
     const redis1 = this.redisServiceFactory.get('instance1');
-    const redis2 = this.redisServiceFactory.get('instance2');
+    const redis2 = this.redisServiceFactory.get('instance3');
+
+    //...
   }
 }
 ```
 
 ### 方式二：@InjectClient 装饰器
 
+也可以通过装饰器获取。
+
 ```typescript
-import { Provide, InjectClient } from '@midwayjs/core';
 import { RedisServiceFactory, RedisService } from '@midwayjs/redis';
+import { InjectClient } from '@midwayjs/core';
 
 @Provide()
 export class UserService {
@@ -168,11 +220,11 @@ export class UserService {
   @InjectClient(RedisServiceFactory, 'instance1')
   redis1: RedisService;
 
-  @InjectClient(RedisServiceFactory, 'instance2')
+  @InjectClient(RedisServiceFactory, 'instance3')
   redis2: RedisService;
 
   async save() {
-    // ...
+    //...
   }
 }
 ```
