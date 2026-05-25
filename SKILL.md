@@ -54,7 +54,7 @@
 
 | 关键词 | 文档 |
 |--------|------|
-| 数据库、TypeORM、MySQL、PostgreSQL、SQLite、Entity、@Entity、@Column、@PrimaryColumn、Repository、DataSource、QueryBuilder、数据库连接、增删改查、CRUD、关联关系、OneToOne、ManyToOne、ManyToMany、事务、Transaction、EntitySubscriber、数据源配置、多数据库 | `docs/orm.md` |
+| 数据库、TypeORM、MySQL、PostgreSQL、SQLite、Entity、@Entity、@Column、@PrimaryColumn、Repository、DataSource、QueryBuilder、数据库连接、增删改查、CRUD、关联关系、OneToOne、ManyToOne、ManyToMany、事务、Transaction、EntitySubscriber、数据源配置、多数据库、@InjectEntityModel、@InjectDataSource、InjectDataSource、EventSubscriberModel、migration、软删除、softDelete、restore、@CreateDateColumn、@UpdateDateColumn、@DeleteDateColumn、@VersionColumn、Transformer、列值转换、@midwayjs/orm、mwtypeorm、TypeORMDataSourceManager、findAndCount | `docs/orm.md` |
 | Redis、@midwayjs/redis、RedisService、RedisServiceFactory、set、get、Sentinel、Cluster、多客户端、@InjectClient | `docs/redis.md` |
 | Caching、内存缓存、@Caching、Cache、set、get、del、reset、createRedisStore、多级缓存、MidwayMultiCache、mset、mget、mdel、refreshThreshold | `docs/caching.md` |
 
@@ -71,7 +71,7 @@
 | 关键词 | 文档 |
 |--------|------|
 | HTTP 请求、Axios、fetch、makeHttpRequest、HttpClient、@midwayjs/axios、HTTP 客户端、请求接口、拦截器、多实例 | `docs/axios.md` |
-| 参数校验、Validation、@Rule、@Valid、@Validate、dto、Joi、Zod、ParseIntPipe、级联校验、校验装饰器 | `docs/validation.md` |
+| 参数校验、Validation、@Rule、@Valid、@Validate、dto、Joi、Zod、ParseIntPipe、级联校验、校验装饰器、@midwayjs/validate、DefaultValuePipe、级联校验、getSchema、ParsePipe、errorStatus、throwValidateError | `docs/validation.md` |
 | Swagger、API 文档、OpenAPI、@Api、@ApiProperty、@ApiOperation、@ApiResponse、SwaggerUI、接口文档、DTO 定义 | `docs/swagger.md` |
 | JWT、Token、认证、jsonwebtoken、JwtService、签发、验证、Bearer、鉴权中间件 | `docs/jwt.md` |
 | 日志、Logger、日志配置、@Logger、getLogger、日志级别、日志切割、日志清理、Transport、自定义日志、consoleTransport | `docs/logger_v3.md` |
