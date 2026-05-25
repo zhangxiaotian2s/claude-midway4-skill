@@ -34,21 +34,21 @@
 
 | 关键词 | 文档 |
 |--------|------|
-| 管道、Pipe、@Pipe、PipeTransform、ParseIntPipe、ParseBoolPipe、ParseFloatPipe、数据转换、验证管道、自定义管道、createCustomParamDecorator、registerParameterPipes | `docs/pipe.md` |
+| 管道、Pipe、@Pipe、PipeTransform、ParseIntPipe、ParseBoolPipe、ParseFloatPipe、数据转换、验证管道、自定义管道、createCustomParamDecorator、registerParameterPipes、DefaultValuePipe、createCustomParamDecorator | `docs/pipe.md` |
 | 守卫、Guard、@Guard、IGuard、@UseGuard、canActivate、权限、鉴权、角色验证、路由守卫、全局守卫、app.useGuard | `docs/guard.md` |
-| Request、Response、Application、Context、@App、ctx、REQUEST_OBJ_CTX_KEY、IMidwayApplication、IMidwayContext、getConfig、setAttr、getLogger、requestContext、上下文对象、Application API、Context API | `docs/req_res_app.md` |
+| Request、Response、Application、Context、@App、ctx、REQUEST_OBJ_CTX_KEY、IMidwayApplication、IMidwayContext、getConfig、setAttr、getLogger、requestContext、上下文对象、Application API、Context API、setAttr、getAttr、getConfig、getLogger、IMidwayApplication、IMidwayContext | `docs/req_res_app.md` |
 | 版本控制、API 版本、versioning、URI 版本、Header 版本、MediaType 版本、apiVersion、控制器版本、v1、v2 | `docs/versioning.md` |
-| Koa、Web 框架配置、koa-static、bodyParser、端口配置、proxy、HTTPS、favicon、日志格式、Query 数组解析、bodyLimit | `docs/koa.md` |
+| Koa、Web 框架配置、koa-static、bodyParser、端口配置、proxy、HTTPS、favicon、日志格式、Query 数组解析、bodyLimit、koa-static、proxy、HTTPS、favicon、日志格式、Query 数组 | `docs/koa.md` |
 | 跨域、CORS、cross domain、JSONP、credentials、origin、跨域配置 | `docs/cross_domain.md` |
 
 ### 高级特性
 
 | 关键词 | 文档 |
 |--------|------|
-| 切面、AOP、Aspect、@Aspect、IMethodAspect、before、after、afterReturn、afterThrow、around、JoinPoint、方法拦截、环绕通知 | `docs/aspect.md` |
+| 切面、AOP、Aspect、@Aspect、IMethodAspect、before、after、afterReturn、afterThrow、around、JoinPoint、方法拦截、环绕通知、IMethodAspect | `docs/aspect.md` |
 | 工厂模式、ServiceFactory、Service Factory、createClient、getName、initClients、多实例、@InjectClient、客户端工厂 | `docs/service_factory.md` |
-| 自定义错误、Custom Error、MidwayError、错误码、registerErrorCode、自定义异常、错误类 | `docs/custom_error.md` |
-| 重试、Retry、retryWithAsync、retryWith、retryInterval、重试次数、重试策略 | `docs/retry.md` |
+| 自定义错误、Custom Error、MidwayError、错误码、registerErrorCode、自定义异常、错误类、MidwayError | `docs/custom_error.md` |
+| 重试、Retry、retryWithAsync、retryWith、retryInterval、重试次数、重试策略、retryWith、retryInterval | `docs/retry.md` |
 
 ### 数据层
 
